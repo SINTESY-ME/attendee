@@ -1271,14 +1271,21 @@ class GoogleMeetUIMethods:
         # cookies for the current domain, producing false negatives while Chrome
         # is on accounts.google.com.
         start_waiting_at = time.time()
+        # Dev uses URL-based detection (Gmail inbox) instead of cookie detection:
+        # driver.get_cookies() only returns cookies for the current domain, so it
+        # produces false negatives while Chrome is on accounts.google.com.
+        # Upstream (main) additionally requires at least 2 checks before timing
+        # out, so a slow page load is not mistaken for a failed login.
         saml_continue_clicked = False
+        num_login_checks = 0
         while not self.is_logged_into_google_by_url(self.driver):
+            num_login_checks += 1
             time.sleep(1)
             logger.info(f"Waiting for Gmail inbox URL indicating that we have logged in successfully. Current URL: {self.get_current_url_fast()}")
             saml_continue_clicked = self.maybe_click_saml_confirm_account_continue(saml_continue_clicked)
             if self.is_logged_into_google_by_url(self.driver):
                 break
-            if time.time() - start_waiting_at > 30:
+            if time.time() - start_waiting_at > 30 and num_login_checks >= 2:
                 logger.warning(f"Login timed out after 30 seconds, did not reach Gmail inbox. Current URL: {self.get_current_url_fast()}")
                 raise UiLoginAttemptFailedException("Did not reach Gmail inbox after SSO login", "login_to_google_meet_account")
 
