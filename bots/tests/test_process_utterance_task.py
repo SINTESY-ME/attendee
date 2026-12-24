@@ -1,7 +1,7 @@
 import uuid
 from unittest import mock
 
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, tag
 
 from bots.models import (
     AudioChunk,
@@ -807,6 +807,7 @@ class BotModelTest(TransactionTestCase):
         self.assertEqual(chunking_strategy, {"type": "server_vad", "silence_duration_ms": 350})
 
 
+@tag("others_1_tests")
 class GladiaProviderTest(TransactionTestCase):
     """Unit‑tests for bots.tasks.process_utterance_task.get_transcription_via_gladia"""
 
@@ -1421,6 +1422,7 @@ class SarvamSerializerValidationTest(TransactionTestCase):
         self.assertEqual(validated["sarvam"]["mode"], "transcribe")
 
 
+@tag("others_1_tests")
 class AssemblyAIProviderTest(TransactionTestCase):
     """Unit‑tests for bots.tasks.process_utterance_task.get_transcription_via_assemblyai"""
 
@@ -2044,6 +2046,7 @@ class SarvamProviderTest(TransactionTestCase):
                     self.assertEqual(sent_data.get("mode"), mode)
 
 
+@tag("others_1_tests")
 class ElevenLabsProviderTest(TransactionTestCase):
     """Unit‑tests for bots.tasks.process_utterance_task.get_transcription_via_elevenlabs"""
 
